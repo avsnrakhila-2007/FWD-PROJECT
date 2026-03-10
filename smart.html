@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Expense Tracker for Life</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- SheetJS for Excel export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  /* Background image with gradient overlay */
+  background: linear-gradient(135deg, rgba(116,235,213,0.7) 0%, rgba(172,182,229,0.7) 100%),
+              url('https://images.unsplash.com/photo-1521540216272-a50305cd4421') no-repeat center center fixed;
+  background-size: cover;
+  color: #333;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+header {
+      background: url('https://images.unsplash.com/photo-1605902711622-cfb43c4437b0') no-repeat center center/cover;
+      padding: 60px 30px;
+      text-align: center;
+      border-bottom: 5px solid #27ae60;
+      color: white;
+    }
+    .title {
+      font-size: 3rem;
+      font-weight: bold;
+      color: black;
+      text-align: center;
+      margin: 0;
+      background: rgba(255,255,255,0.6);
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+    header p {
+      font-size: 1.2rem;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.6);
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 8px;
+      color: black;
+    }
+    nav {
+      background: rgba(52, 73, 94, 0.9);
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: #f1f1f1;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover {
+      color: #27ae60;
+    }
+    section {
+      display: none;
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    section:target {
+      display: block;
+      animation: fadeIn 0.8s ease-in;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+    h2 {
+      color: #2c3e50;
+      border-left: 5px solid #27ae60;
+      padding-left: 10px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .btn {
+      background: #27ae60;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-size: 16px;
+    }
+    .btn:hover {
+      background: #219150;
+    }
+    .form-group {
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .form-group i {
+      color: #27ae60;
+    }
+    input, select {
+      padding: 8px;
+      flex: 1;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+    footer {
+      background: rgba(44, 62, 80, 0.9);
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body onload="if(!location.hash){location.hash='#cover'}; loadExpenses();">
+
+  <header>
+    <h1 class="title">💰 Expense Tracker for Daily Life ✨</h1>
+    <p>Manage your money wisely, live smarter every day 🚀</p>
+  </header>
+
+  <nav>
+    <a href="#cover">🏠 Home</a>
+    <a href="#login">🔑 Login/Signup</a>
+    <a href="#add-expense">➕ Add Expense</a>
+    <a href="#view-expense">📋 View Expenses</a>
+    <a href="#budget">💡 Budget</a>
+    <a href="#export">📤 Export</a>
+    <a href="#contact">📧 Contact</a>
+  </nav>
+
+  <!-- Home -->
+  <section id="cover">
+    <h2>Welcome 🚀</h2>
+    <div class="card">
+      <p>Welcome to <strong>Smart Expense Tracker for Life</strong>!  
+         Your journey to smarter money management starts here.  
+         Use the menu above to explore all features.</p>
+      <button class="btn" onclick="location.href='#login'">Get Started ➡️</button>
+    </div>
+  </section>
+
+  <!-- Login/Signup -->
+  <section id="login">
+    <h2>Login / Signup 🔑</h2>
+    <div class="card">
+      <form id="loginForm">
+        <div class="form-group"><i class="fa fa-user"></i><input type="text" placeholder="Username"></div>
+        <div class="form-group"><i class="fa fa-lock"></i><input type="password" placeholder="Password"></div>
+        <button class="btn" type="submit">Login</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Add Expense -->
+  <section id="add-expense">
+    <h2>Add Expense ➕</h2>
+    <div class="card">
+      <form id="expenseForm">
+        <div class="form-group"><i class="fa fa-pencil"></i><input type="text" id="expName" placeholder="Expense Name"></div>
+        <div class="form-group"><i class="fa fa-money-bill"></i><input type="number" id="expAmount" placeholder="Amount"></div>
+        <div class="form-group"><i class="fa fa-list"></i>
+          <select id="expCategory">
+            <option>Food</option>
+            <option>Travel</option>
+            <option>Bills</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><i class="fa fa-calendar"></i><input type="date" id="expDate"></div>
+        <button class="btn" type="submit">Add Expense</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- View Expenses -->
+  <section id="view-expense">
+    <h2>View Expenses 📋</h2>
+    <div class="card">
+      <table id="expenseTable">
+        <tr><th>Date</th><th>Category</th><th>Expense</th><th>Amount</th></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- Budget -->
+  <section id="budget">
+    <h2>Budget 💡</h2>
+    <div class="card">
+      <p>Set your weekly or monthly budget here.</p>
+    </div>
+  </section>
+
+  <!-- Export -->
+  <section id="export">
+    <h2>Export 📤</h2>
+    <div class="card">
+      <button class="btn" onclick="exportExcel()">Download Excel</button>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2>Contact 📧</h2>
+    <div class="card">
+      <p>For support, email us at: support@expensetracker.com</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Smart Expense Tracker © 2026</p>
+  </footer>
+<script>
+let expenses = [];
+
+// Load saved expenses from localStorage
+function loadExpenses() {
+  const saved = localStorage.getItem("expenses");
+  if (saved) {
+    expenses = JSON.parse(saved);
+    renderExpenses();
+  }
+}
+
+// Save expenses to localStorage
+function saveExpenses() {
+  localStorage.setItem("expenses", JSON.stringify(expenses));
+}
+
+// Render expenses in the table
+function renderExpenses() {
+  const table = document.getElementById("expenseTable");
+  table.innerHTML = "<tr><th>Date</th><th>Category</th><th>Expense</th><th>Amount</th></tr>";
+  expenses.forEach(exp => {
+    table.innerHTML += `
+      <tr>
+        <td>${exp.date}</td>
+        <td>${exp.category}</td>
+        <td>${exp.name}</td>
+        <td>₹${exp.amount}</td>
+      </tr>
+    `;
+  });
+}
+
+// Handle Add Expense form
+document.getElementById("expenseForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const name = document.getElementById("expName").value;
+  const amount = document.getElementById("expAmount").value;
+  const category = document.getElementById("expCategory").value;
+  const date = document.getElementById("expDate").value;
+
+  if (name && amount && category && date) {
+    expenses.push({ date, category, name, amount });
+    saveExpenses();
+    renderExpenses();
+    alert("Expense added successfully! 🎉");
+    this.reset();
+    location.hash = "#view-expense";
+  } else {
+    alert("Please fill all fields ⚠️");
+  }
+});
+
+// Export expenses to Excel
+function exportExcel() {
+  if (expenses.length === 0) {
+    alert("No expenses to export ⚠️");
+    return;
+  }
+
+  // Convert expenses array to worksheet
+  const worksheetData = [
+    ["Date", "Category", "Expense", "Amount"],
+    ...expenses.map(exp => [exp.date, exp.category, exp.name, exp.amount])
+  ];
+  const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+
+  // Create workbook and append worksheet
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Expenses");
+
+  // Export to Excel file
+  XLSX.writeFile(workbook, "expenses.xlsx");
+}
+
+// Handle login form (demo only)
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  alert("Login successful (demo only) ✅");
+  location.hash = "#add-expense";
+});
+
+// Load expenses when page loads
+window.onload = loadExpenses;
+</script>
